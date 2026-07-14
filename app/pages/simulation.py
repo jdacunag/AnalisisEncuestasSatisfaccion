@@ -253,10 +253,10 @@ def _show_satisfaction_header(df):
     
     # Color según la diferencia
     if diferencia > 0:
-        delta_label = f"+{diferencia:.2f}%"
+        delta_label = f"+{diferencia:.2f}"
         color_bg = "#10b981"  # Verde
     elif diferencia < 0:
-        delta_label = f"{diferencia:.2f}%"
+        delta_label = f"{diferencia:.2f}"
         color_bg = "#ef4444"  # Rojo
     else:
         delta_label = "Sin cambios"
@@ -277,7 +277,7 @@ def _show_satisfaction_header(df):
             </div>
             <div id='sat-actual' style='color: black; font-size: 4rem; font-weight: 700; margin: 0.2rem 0;
                         transition: opacity 0.2s ease;'>
-                {:.2f}%
+                {:.2f}/100
             </div>
             <div style='color: black; font-size: 0.7rem; min-height: 1rem;'>
                 <strong>Promedio general</strong>
@@ -298,7 +298,7 @@ def _show_satisfaction_header(df):
             </div>
             <div id='sat-simulada' style='color: white; font-size: 4rem; font-weight: 700; margin: 0.2rem 0;
                         transition: opacity 0.2s ease;'>
-                {satisfaccion_simulada:.2f}%
+                {satisfaccion_simulada:.2f}/100
             </div>
             <div id='sat-delta' style='color: white; font-size: 0.75rem; font-weight: 600; min-height: 1rem;
                         transition: opacity 0.2s ease;'>
@@ -338,7 +338,7 @@ def _show_satisfaction_header(df):
                 Meta de Satisfacción
             </div>
             <div style='color: white; font-size: 4rem; font-weight: 700; margin: 0.2rem 0;'>
-                {:.0f}%
+                {:.0f}/100
             </div>
             <div style='color: white; font-size: 0.7rem; min-height: 1rem;'>
                 Objetivo del equipo
@@ -473,7 +473,7 @@ def _show_all_simulations(df, columna, tipo_filtro):
                        unsafe_allow_html=True)
         
         with col3:
-            st.markdown(f"<p style='margin: 0; padding: 0.1rem 0; font-size: 1rem; line-height: 1.2;'>{row['satisfaccion_actual']:.2f}%</p>", 
+            st.markdown(f"<p style='margin: 0; padding: 0.1rem 0; font-size: 1rem; line-height: 1.2;'>{row['satisfaccion_actual']:.2f}/100</p>", 
                        unsafe_allow_html=True)
         
         with col4:
@@ -496,10 +496,10 @@ def _show_all_simulations(df, columna, tipo_filtro):
             # Mostrar diferencia MÁS COMPACTA
             diferencia = nuevo_valor - row['satisfaccion_actual']
             if diferencia > 0:
-                st.markdown(f"<span style='color: #10b981; font-weight: 600; font-size: 0.8rem;'>+{diferencia:.2f}%</span>", 
+                st.markdown(f"<span style='color: #10b981; font-weight: 600; font-size: 0.8rem;'>+{diferencia:.2f}</span>", 
                            unsafe_allow_html=True)
             elif diferencia < 0:
-                st.markdown(f"<span style='color: #ef4444; font-weight: 600; font-size: 0.8rem;'>{diferencia:.2f}%</span>", 
+                st.markdown(f"<span style='color: #ef4444; font-weight: 600; font-size: 0.8rem;'>{diferencia:.2f}</span>", 
                            unsafe_allow_html=True)
             else:
                 st.markdown(f"<span style='color: #6b7280; font-size: 0.7rem;'>Sin cambios</span>", 
@@ -606,7 +606,7 @@ def _show_single_simulation(df, columna, valor, tipo_filtro):
                    unsafe_allow_html=True)
     
     with col3:
-        st.markdown(f"<p style='margin: 0; padding: 0.1rem 0; font-size: 0.85rem; line-height: 1.2;'>{satisfaccion_actual:.2f}%</p>", 
+        st.markdown(f"<p style='margin: 0; padding: 0.1rem 0; font-size: 0.85rem; line-height: 1.2;'>{satisfaccion_actual:.2f}/100</p>", 
                    unsafe_allow_html=True)
     
     with col4:
@@ -633,10 +633,10 @@ def _show_single_simulation(df, columna, valor, tipo_filtro):
         # Mostrar diferencia MÁS COMPACTA
         diferencia = nuevo_valor - satisfaccion_actual
         if diferencia > 0:
-            st.markdown(f"<span style='color: #10b981; font-weight: 600; font-size: 0.75rem;'>+{diferencia:.2f}%</span>", 
+            st.markdown(f"<span style='color: #10b981; font-weight: 600; font-size: 0.75rem;'>+{diferencia:.2f}</span>", 
                        unsafe_allow_html=True)
         elif diferencia < 0:
-            st.markdown(f"<span style='color: #ef4444; font-weight: 600; font-size: 0.75rem;'>{diferencia:.2f}%</span>", 
+            st.markdown(f"<span style='color: #ef4444; font-weight: 600; font-size: 0.75rem;'>{diferencia:.2f}</span>", 
                        unsafe_allow_html=True)
         else:
             st.markdown(f"<span style='color: #6b7280; font-size: 0.55rem;'>Sin cambios</span>", 
@@ -829,7 +829,7 @@ def _show_optimal_simulation(df, columna, tipo_filtro):
     filas = []
     for s in result.sugerencias:
         if s.tiene_cambio:
-            chip = f"<span class='opt-chip-cambio opt-chip-verde'>+{s.cambio:.2f}%</span>"
+            chip = f"<span class='opt-chip-cambio opt-chip-verde'>+{s.cambio:.2f}</span>"
         else:
             chip = "<span class='opt-chip-cambio opt-chip-gris'>Sin cambio</span>"
 
@@ -838,9 +838,9 @@ def _show_optimal_simulation(df, columna, tipo_filtro):
             f"<span class='opt-row-name'>{s.grupo}</span>"
             "<div class='opt-row-valores'>"
             f"<span class='opt-n-encuestas'>{s.n_encuestas:,} encuestas</span>"
-            f"<span class='opt-actual'>{s.satisfaccion_actual:.2f}%</span>"
+            f"<span class='opt-actual'>{s.satisfaccion_actual:.2f}/100</span>"
             "<span style='color:#ccc;font-size:0.8rem;'>→</span>"
-            f"<span class='opt-sugerido'>{s.satisfaccion_sugerida:.2f}%</span>"
+            f"<span class='opt-sugerido'>{s.satisfaccion_sugerida:.2f}/100</span>"
             f"{chip}"
             "</div>"
             "</div>"
@@ -848,14 +848,14 @@ def _show_optimal_simulation(df, columna, tipo_filtro):
         filas.append(fila)
 
     cambio_total = result.cambio_total
-    cambio_total_str = f"+{cambio_total:.2f}%" if cambio_total > 0.005 else "Sin cambio"
+    cambio_total_str = f"+{cambio_total:.2f}" if cambio_total > 0.005 else "Sin cambio"
 
     total_row = (
         "<div class='opt-total'>"
         "<span class='opt-total-label'>Total ponderado</span>"
         "<div class='opt-total-valores'>"
-        f"<span class='opt-total-actual'>{result.satisfaccion_actual_total:.2f}%  →</span>"
-        f"<span class='opt-total-sugerido'>{result.satisfaccion_sugerida_total:.2f}%</span>"
+        f"<span class='opt-total-actual'>{result.satisfaccion_actual_total:.2f}/100  →</span>"
+        f"<span class='opt-total-sugerido'>{result.satisfaccion_sugerida_total:.2f}/100</span>"
         f"<span class='opt-total-cambio'>{cambio_total_str}</span>"
         "</div>"
         "</div>"

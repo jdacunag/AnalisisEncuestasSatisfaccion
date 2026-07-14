@@ -118,7 +118,7 @@ def render():
             </div>
             <div class="header-metric-item">
                 <p class="header-metric-label">Satisfacción promedio</p>
-                <p class="header-metric-value">{satisfaccion_promedio:.2f}%</p>
+                <p class="header-metric-value">{satisfaccion_promedio:.2f}/100</p>
             </div>
         </div>
     </div>
@@ -126,7 +126,29 @@ def render():
     """, unsafe_allow_html=True)
 
     # ── TABLA DE RESUMEN POR DIMENSIÓN ────────────────────────────────────────
-    st.markdown("## Resumen por dimensión")
+    col_titulo, col_btn = st.columns([5, 1])
+    with col_titulo:
+        st.markdown("## Resumen por dimensión")
+    with col_btn:
+        st.markdown(
+            "<div style='display:flex;align-items:center;height:100%;padding-top:0.5rem;'>"
+            "<a href='#categorizacion-por-modulo' style='"
+            "display:flex;align-items:center;justify-content:center;gap:6px;"
+            "background-color:#0066B3;color:white;text-decoration:none;"
+            "font-weight:500;font-size:0.85rem;padding:0.4rem 0.75rem;"
+            "border-radius:8px;height:38px;box-sizing:border-box;"
+            "white-space:nowrap;width:100%;'>"
+            "<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' "
+            "fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>"
+            "<path stroke='none' d='M0 0h24v24H0z' fill='none'/>"
+            "<path d='M12 5l0 14'/>"
+            "<path d='M18 13l-6 6'/>"
+            "<path d='M6 13l6 6'/>"
+            "</svg>"
+            "Ver por Módulo"
+            "</a></div>",
+            unsafe_allow_html=True
+        )
 
     st.markdown("""
     <style>
@@ -178,15 +200,20 @@ def render():
         tabla_resumen = _create_dimension_summary_table(df_all, df, dimension_col, dimension_table)
 
         if tabla_resumen is not None and len(tabla_resumen) > 0:
+            col_config = {
+                dimension_table: st.column_config.TextColumn(dimension_table, width="large"),
+                "Satisfacción Promedio": st.column_config.TextColumn("Satisfacción Promedio", width="medium"),
+                "Peso en Satisfacción Total": st.column_config.TextColumn("Peso en Satisfacción Total", width="medium"),
+                "Total Encuestas": st.column_config.NumberColumn("Total Encuestas", width="small"),
+                "Total Comentarios": st.column_config.NumberColumn("Total Comentarios", width="small"),
+            }
+            if dimension_col != 'canal':
+                col_config["Satisfacción Promedio PORTAL"] = st.column_config.TextColumn("Satisfacción Promedio PORTAL", width="medium")
+                col_config["Satisfacción Promedio APP"]    = st.column_config.TextColumn("Satisfacción Promedio APP", width="medium")
+
             st.dataframe(
                 tabla_resumen,
-                column_config={
-                    dimension_table: st.column_config.TextColumn(dimension_table, width="large"),
-                    "Satisfacción Promedio": st.column_config.TextColumn("Satisfacción Promedio", width="medium"),
-                    "Peso en Satisfacción Total": st.column_config.TextColumn("Peso en Satisfacción Total", width="medium"),
-                    "Total Encuestas": st.column_config.NumberColumn("Total Encuestas", width="small"),
-                    "Total Comentarios": st.column_config.NumberColumn("Total Comentarios", width="small")
-                },
+                column_config=col_config,
                 hide_index=True,
                 use_container_width=True,
                 height=(len(tabla_resumen) + 1) * 35 + 10
@@ -208,52 +235,44 @@ def render():
                 with st.expander(titulo_exp):
                     if cruce_col in df_all.columns:
                         grupos_principales = sorted(df_all[dimension_col].dropna().unique())
-                        satisfaccion_global = ((df_all['respuesta_num'] - 1) * 25).mean() if 'respuesta_num' in df_all.columns else 90.0
-                        
+
                         for grupo in grupos_principales:
                             df_grupo = df_all[df_all[dimension_col] == grupo]
                             sat_grupo = ((df_grupo['respuesta_num'] - 1) * 25).mean() if 'respuesta_num' in df_grupo.columns else 0
-                            
+
                             # Calcular satisfacción por cada valor del cruce dentro de este grupo
                             cruces_data = []
                             for cruce_val in sorted(df_grupo[cruce_col].dropna().unique()):
                                 df_cruce = df_grupo[df_grupo[cruce_col] == cruce_val]
                                 sat_cruce = ((df_cruce['respuesta_num'] - 1) * 25).mean() if 'respuesta_num' in df_cruce.columns else 0
                                 n_enc = len(df_cruce)
-                                
-                                # Obtener 2 ejemplos de comentarios
-                                if 'comentario' in df_cruce.columns:
-                                    ejemplos = (
-                                        df_cruce['comentario']
-                                        .dropna()
-                                        .str.strip()
-                                        .replace("", None)
-                                        .dropna()
-                                        .head(2)
-                                        .tolist()
-                                    )
+
+                                # Obtener hasta 4 comentarios MALOS (menor calificación primero)
+                                if 'comentario' in df_cruce.columns and 'respuesta_num' in df_cruce.columns:
+                                    df_com = df_cruce[
+                                        df_cruce['comentario'].notna() &
+                                        (df_cruce['comentario'].str.strip() != '')
+                                    ].sort_values('respuesta_num', ascending=True)
+                                    ejemplos = df_com['comentario'].head(4).tolist()
                                 else:
                                     ejemplos = []
-                                
+
                                 cruces_data.append((cruce_val, sat_cruce, n_enc, ejemplos))
-                            
+
                             # Ordenar por satisfacción ascendente (más dolor primero)
                             cruces_data.sort(key=lambda x: x[1])
-                            
-                            # Solo mostrar los que están por debajo del promedio global
-                            cruces_dolor = [(v, s, n, e) for v, s, n, e in cruces_data if s < satisfaccion_global]
-                            
-                            if not cruces_dolor:
+
+                            if not cruces_data:
                                 continue
-                            
+
                             # Header del grupo
                             st.markdown(f"""
 <div style="margin-top: 1rem; margin-bottom: 0.3rem;">
 <span style="font-size: 0.95rem; font-weight: bold; color: #003057;">{grupo}</span>
-<span style="font-size: 0.8rem; color: #888; margin-left: 8px;">Satisfacción general: {sat_grupo:.1f}%</span>
+<span style="font-size: 0.8rem; color: #888; margin-left: 8px;">Satisfacción general: {sat_grupo:.2f}/100</span>
 </div>""", unsafe_allow_html=True)
-                            
-                            for cruce_val, sat_cruce, n_enc, ejemplos in cruces_dolor:
+
+                            for cruce_val, sat_cruce, n_enc, ejemplos in cruces_data:
                                 # Color según qué tan bajo está
                                 if sat_cruce < 75:
                                     color = "#ef4444"
@@ -261,12 +280,15 @@ def render():
                                     color = "#f59e0b"
                                 else:
                                     color = "#6b7280"
-                                
-                                ejemplos_html = ""
-                                for ej in ejemplos:
-                                    ej_corto = ej[:100] + "..." if len(ej) > 100 else ej
-                                    ejemplos_html += f'<div style="font-size:0.78rem;color:#555;margin-top:4px;">"{ej_corto}"</div>'
-                                
+
+                                if ejemplos:
+                                    ejemplos_html = ""
+                                    for ej in ejemplos:
+                                        ej_corto = ej[:100] + "..." if len(ej) > 100 else ej
+                                        ejemplos_html += f'<div style="font-size:0.78rem;color:#555;margin-top:4px;">"{ej_corto}"</div>'
+                                else:
+                                    ejemplos_html = '<div style="font-size:0.78rem;color:#aaa;margin-top:4px;">Sin comentarios</div>'
+
                                 st.markdown(f"""
 <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid #E5E7EB;">
 <div style="flex:1;">
@@ -275,7 +297,7 @@ def render():
 {ejemplos_html}
 </div>
 <div style="text-align:right;min-width:70px;">
-<span style="font-size:1rem;font-weight:500;color:{color};">{sat_cruce:.1f}%</span>
+<span style="font-size:1rem;font-weight:500;color:{color};">{sat_cruce:.2f}/100</span>
 </div>
 </div>""", unsafe_allow_html=True)
                     else:
@@ -289,7 +311,8 @@ def render():
     st.markdown("---")
 
     # ── CATEGORIZACIÓN POR MÓDULO ─────────────────────────────────────────────
-    st.markdown("## Categorización por Módulo")
+    st.markdown("<div id='categorizacion-por-modulo'></div>", unsafe_allow_html=True)
+    st.markdown("<h2 id='categorizacion-por-modulo' style='margin-top:0;padding-top:0;'>Categorización por Módulo</h2>", unsafe_allow_html=True)
 
     st.markdown("""
     <style>
@@ -362,6 +385,7 @@ def _create_dimension_summary_table(df_all, df_with_comments, dimension_col, dim
         return None
 
     grupos = df_all[dimension_col].dropna().unique()
+    incluir_canal = dimension_col != 'canal' and 'canal' in df_all.columns
 
     rows = []
     for grupo in sorted(grupos):
@@ -378,13 +402,25 @@ def _create_dimension_summary_table(df_all, df_with_comments, dimension_col, dim
 
         peso_satisfaccion = (total_encuestas / len(df_all)) * 100 if len(df_all) > 0 else 0
 
-        rows.append({
+        row = {
             dimension_name: grupo,
-            "Satisfacción Promedio": f"{satisfaccion_grupo:.2f}%",
+            "Satisfacción Promedio": f"{satisfaccion_grupo:.2f}/100",
             "Peso en Satisfacción Total": f"{peso_satisfaccion:.2f}%",
-            "Total Encuestas": total_encuestas,
-            "Total Comentarios": total_comentarios
-        })
+        }
+
+        # Columnas PORTAL y APP solo para Transacción y Segmento
+        if incluir_canal:
+            df_portal = df_grupo_all[df_grupo_all['canal'] == 'PORTAL']
+            df_app    = df_grupo_all[df_grupo_all['canal'] == 'APP']
+            sat_portal = ((df_portal['respuesta_num'] - 1) * 25).mean() if len(df_portal) > 0 else 0.0
+            sat_app    = ((df_app['respuesta_num'] - 1) * 25).mean()    if len(df_app)    > 0 else 0.0
+            row["Satisfacción Promedio PORTAL"] = f"{sat_portal:.2f}/100"
+            row["Satisfacción Promedio APP"]    = f"{sat_app:.2f}/100"
+
+        row["Total Encuestas"]   = total_encuestas
+        row["Total Comentarios"] = total_comentarios
+
+        rows.append(row)
 
     tabla = pd.DataFrame(rows)
     tabla = tabla.sort_values('Total Encuestas', ascending=False).reset_index(drop=True)
@@ -422,7 +458,7 @@ def _render_group_header(grupo, satisfaccion):
     if satisfaccion is not None:
         st.markdown(
             f"### {grupo} "
-            f"<span style='color:#0066B3;'>- Satisfacción Promedio: {satisfaccion:.2f}%</span>",
+            f"<span style='color:#0066B3;'>- Satisfacción Promedio: {satisfaccion:.2f}/100</span>",
             unsafe_allow_html=True
         )
     else:
@@ -495,7 +531,7 @@ def _show_single_group(df, df_all, columna, valor, tipo_filtro):
         categorias
     )
 
-    _show_category_comments(df_grupo, selected_category)
+    _show_category_comments(df_grupo, selected_category, tipo_filtro)
 
 
 def _create_synthesis_table(df_grupo):
@@ -510,7 +546,7 @@ def _create_synthesis_table(df_grupo):
 
         if 'respuesta_num' in df_cat.columns:
             calif_promedio = df_cat['respuesta_num'].dropna().mean()
-            calif_str = f"{calif_promedio:.2f}"
+            calif_str = f"{calif_promedio:.2f}/5"
         else:
             calif_str = "N/A"
 
@@ -542,10 +578,26 @@ def _create_synthesis_table(df_grupo):
     return tabla
 
 
-def _show_category_comments(df_grupo, categoria):
+def _show_category_comments(df_grupo, categoria, tipo_filtro=None):
     df_categoria = df_grupo[df_grupo['cluster_label'] == categoria]
 
     st.markdown(f"**{len(df_categoria):,} comentarios en esta categoría**")
+
+    # Determinar columnas complementarias según el filtro activo
+    cols_extra = {
+        'modulo':          [('modulo', 'Transacción'), ('segmentocliente', 'Segmento'), ('canal', 'Canal')],
+        'segmentocliente': [('modulo', 'Transacción'), ('segmentocliente', 'Segmento'), ('canal', 'Canal')],
+        'canal':           [('modulo', 'Transacción'), ('segmentocliente', 'Segmento'), ('canal', 'Canal')],
+    }
+    # Para cada tipo de filtro, excluir la columna que ya es el filtro principal
+    excluir = {
+        'modulo':          'modulo',
+        'segmentocliente': 'segmentocliente',
+        'canal':           'canal',
+    }
+    todas_cols = [('modulo', 'Transacción'), ('segmentocliente', 'Segmento'), ('canal', 'Canal')]
+    col_excluir = excluir.get(tipo_filtro, None)
+    cols_mostrar = [(c, l) for c, l in todas_cols if c != col_excluir]
 
     # CSS estilo reports_page opción 3
     st.markdown("""
@@ -595,6 +647,22 @@ def _show_category_comments(df_grupo, categoria):
         border-bottom: none;
         padding-bottom: 0;
     }
+    .op3-q-meta {
+        font-size: 0.75rem;
+        color: #0066B3;
+        font-style: normal;
+        margin-top: 2px;
+    }
+    .op3-q-badge {
+        display: inline-block;
+        background: #EBF5FB;
+        border: 0.5px solid #AED6F1;
+        border-radius: 8px;
+        padding: 1px 8px;
+        font-size: 0.72rem;
+        color: #0066B3;
+        margin-right: 4px;
+    }
     </style>
     """, unsafe_allow_html=True)
 
@@ -617,17 +685,26 @@ def _show_category_comments(df_grupo, categoria):
     <span class="op3-count-cat">{n} {label}</span>
 </div>""", unsafe_allow_html=True)
 
-    comentarios = (
-        df_categoria['comentario']
-        .dropna()
-        .str.strip()
-        .replace("", None)
-        .dropna()
-        .tolist()
-    )
-
     quotes_html = ""
-    for comentario in comentarios:
-        quotes_html += f'<div class="op3-q-cat">"{comentario}"</div>'
+    for _, row in df_categoria.iterrows():
+        comentario = row.get('comentario', '')
+        if not comentario or str(comentario).strip() == '':
+            continue
+
+        # Construir badges con las columnas complementarias
+        badges = ""
+        for col, label_col in cols_mostrar:
+            val = row.get(col, None)
+            if val and str(val).strip():
+                badges += f"<span class='op3-q-badge'>{label_col}: {str(val).strip()}</span>"
+
+        meta_html = f"<div class='op3-q-meta'>{badges}</div>" if badges else ""
+
+        quotes_html += (
+            f"<div class='op3-q-cat'>"
+            f"\"{comentario}\""
+            f"{meta_html}"
+            f"</div>"
+        )
 
     st.markdown(f'<div class="op3-quotes-cat">{quotes_html}</div>', unsafe_allow_html=True)

@@ -332,17 +332,17 @@ class ReportPDFExporter:
             pares = [
                 ("Total Encuestas",         f"{metrics.total_encuestas:,}"),
                 ("Con Comentarios",          f"{metrics.encuestas_con_comentarios:,}"),
-                ("Satisfacción Promedio",    f"{metrics.satisfaccion_promedio:.2f}%"),
-                ("Satisfacción Total",       f"{metrics.satisfaccion_promedio_total:.2f}%"),
+                ("Satisfacción Promedio",    f"{metrics.satisfaccion_promedio:.2f}/100"),
+                ("Satisfacción Total",       f"{metrics.satisfaccion_promedio_total:.2f}/100"),
                 ("Peso en Total",            f"{metrics.peso_satisfaccion_total:.2f}%"),
             ]
         else:
             pares = [
                 ("Total Encuestas",         f"{metrics.total_encuestas:,}"),
                 ("Con Comentarios",          f"{metrics.encuestas_con_comentarios:,}"),
-                ("Satisfacción Promedio",    f"{metrics.satisfaccion_promedio:.2f}%"),
-                ("Satisfacción PORTAL",      f"{metrics.satisfaccion_portal:.2f}%"),
-                ("Satisfacción APP",         f"{metrics.satisfaccion_app:.2f}%"),
+                ("Satisfacción Promedio",    f"{metrics.satisfaccion_promedio:.2f}/100"),
+                ("Satisfacción PORTAL",      f"{metrics.satisfaccion_portal:.2f}/100"),
+                ("Satisfacción APP",         f"{metrics.satisfaccion_app:.2f}/100"),
             ]
         e.append(self._metric_table(pares))
         return e
@@ -375,13 +375,13 @@ class ReportPDFExporter:
                     'PORTAL',
                     f"{len(df_p):,}",
                     f"{len(df_p)/total*100:.2f}%",
-                    f"{self._sat(df_p):.2f}%",
+                    f"{self._sat(df_p):.2f}/100",
                 ],
                 [
                     'APP',
                     f"{len(df_a):,}",
                     f"{len(df_a)/total*100:.2f}%",
-                    f"{self._sat(df_a):.2f}%",
+                    f"{self._sat(df_a):.2f}/100",
                 ],
             ]
             t = Table(filas_canal,
@@ -417,7 +417,7 @@ class ReportPDFExporter:
                         str(r[col])[:40],
                         f"{int(r['n']):,}",
                         f"{r['n']/total*100:.1f}%",
-                        f"{r['sat']:.2f}%"
+                        f"{r['sat']:.2f}/100"
                     ])
                 t = Table(rows, colWidths=[3.5*inch, 1*inch, 1*inch, 1*inch], repeatRows=1)
                 t.setStyle(TableStyle([
@@ -462,14 +462,14 @@ class ReportPDFExporter:
                 filas_dias = [['Dimensión', 'Mayor Satisfacción', 'Menor Satisfacción']]
                 m_t, sm_t, p_t, sp_t = _mp(df)
                 filas_dias.append(['Total',
-                    f"{m_t} ({sm_t:.2f}%)", f"{p_t} ({sp_t:.2f}%)"])
+                    f"{m_t} ({sm_t:.2f}/100)", f"{p_t} ({sp_t:.2f}/100)"])
                 if 'canal' in df.columns:
                     for cn in ['PORTAL', 'APP']:
                         df_c = df[df['canal'] == cn]
                         m, sm, p, sp = _mp(df_c)
                         if m != '-':
                             filas_dias.append([cn,
-                                f"{m} ({sm:.2f}%)", f"{p} ({sp:.2f}%)"])
+                                f"{m} ({sm:.2f}/100)", f"{p} ({sp:.2f}/100)"])
                 t = Table(filas_dias, colWidths=[1.5*inch, 2.5*inch, 2.5*inch])
                 t.setStyle(TableStyle([
                     ('BACKGROUND',    (0,0),(-1,0),  colors.HexColor('#C9D945')),
@@ -498,9 +498,9 @@ class ReportPDFExporter:
                         da = dd[dd['canal'] == 'APP']    if 'canal' in dd.columns else dd.iloc[0:0]
                         daily.append({
                             'Fecha':                 str(fecha.strftime('%d/%m/%Y') if hasattr(fecha, 'strftime') else fecha),
-                            'Satisfacción PORTAL':   f"{self._sat(dp):.2f}%",
-                            'Satisfacción APP':      f"{self._sat(da):.2f}%",
-                            'Satisfacción Total':    f"{self._sat(dd):.2f}%",
+                            'Satisfacción PORTAL':   f"{self._sat(dp):.2f}/100",
+                            'Satisfacción APP':      f"{self._sat(da):.2f}/100",
+                            'Satisfacción Total':    f"{self._sat(dd):.2f}/100",
                         })
                     if daily:
                         df_daily = pd.DataFrame(daily)
@@ -544,8 +544,8 @@ class ReportPDFExporter:
             ))
             filas_rk = [
                 ['', 'Nombre', 'Satisfacción', 'Encuestas'],
-                ['Mayor', str(mejor[col_dim])[:40], f"{mejor.sat:.2f}%", f"{int(mejor.n):,}"],
-                ['Menor', str(peor[col_dim])[:40],  f"{peor.sat:.2f}%",  f"{int(peor.n):,}"],
+                ['Mayor', str(mejor[col_dim])[:40], f"{mejor.sat:.2f}/100", f"{int(mejor.n):,}"],
+                ['Menor', str(peor[col_dim])[:40],  f"{peor.sat:.2f}/100",  f"{int(peor.n):,}"],
             ]
             t = Table(filas_rk, colWidths=[0.8*inch, 3.5*inch, 1.2*inch, 1*inch])
             t.setStyle(TableStyle([
@@ -589,7 +589,7 @@ class ReportPDFExporter:
                             'sat': 'Satisfacción Promedio',
                         })
                         .sort_values('Satisfacción Promedio', ascending=False))
-                agg2['Satisfacción Promedio'] = agg2['Satisfacción Promedio'].map('{:.2f}%'.format)
+                agg2['Satisfacción Promedio'] = agg2['Satisfacción Promedio'].map('{:.2f}/100'.format)
                 agg2['Total Encuestas']       = agg2['Total Encuestas'].map('{:,}'.format)
                 agg2['Con Comentarios']       = agg2['Con Comentarios'].map('{:,}'.format)
                 e.append(self._df_table(
@@ -671,7 +671,7 @@ class ReportPDFExporter:
             cal = getattr(cat, 'calificacion_promedio', 0)
             data.append([
                 str(cat.nombre)[:55],
-                f"{cat.peso_segmento:.2f}%",
+                f"{cat.peso_segmento:.2f}/100",
                 str(cat.total_comentarios),
                 f"{cal:.2f}/5" if cal > 0 else '-',
             ])

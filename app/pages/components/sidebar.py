@@ -19,7 +19,7 @@ def render_sidebar():
                 st.image(str(logo_path), width=200)
             st.markdown("""
             <div style='text-align:center; padding: 0 0 0.5rem'>
-                <div style='font-size:0.75rem; font-weight:bold; margin-top:0.3rem; color: #0066B3;'>Análisis de Encuestas de Satisfacción</div>
+                <div style='font-size:0.85rem; font-weight:bold; margin-top:0.3rem; color: #0066B3;'>Insight de Experiencia al Cliente</div>
             </div>
             """, unsafe_allow_html=True)
         else:

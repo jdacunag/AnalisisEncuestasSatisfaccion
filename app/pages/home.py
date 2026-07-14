@@ -190,6 +190,87 @@ def render():
         </div>
         """, unsafe_allow_html=True)
 
+    # ── Botón toggle: Consulta Splunk (oculto mientras corre el análisis) ──────
+    if not st.session_state.get("analysis_running", False):
+        st.markdown("""
+        <style>
+        div[data-testid="stButton"]:has(button[kind="secondary"]) > button {
+            background: #E6FC19 !important;
+            background-image: none !important;
+            color: #0066B3 !important;
+            border: none !important;
+            font-weight: bold !important;
+        }
+        div[data-testid="stButton"]:has(button[kind="secondary"]) > button:hover {
+            background: #d4ea16 !important;
+            color: #0066B3 !important;
+        }
+        div[data-testid="stButton"]:has(button[kind="secondary"]) > button p {
+            color: #0066B3 !important;
+            font-weight: bold !important;
+        }
+        </style>
+        """, unsafe_allow_html=True)
+
+        if "show_splunk_query" not in st.session_state:
+            st.session_state.show_splunk_query = False
+
+        label_splunk = (
+            "Ocultar Consulta de Splunk para Encuestas de Satisfacción"
+            if st.session_state.show_splunk_query
+            else "Mostrar Consulta de Splunk para Encuestas de Satisfacción"
+        )
+
+        if st.button(label_splunk, key="btn_splunk_query", use_container_width=True):
+            st.session_state.show_splunk_query = not st.session_state.show_splunk_query
+            st.rerun()
+
+        if st.session_state.show_splunk_query:
+            st.markdown("""
+            <style>
+            div[data-testid="stCode"] {
+                border: 2px solid #0066B3 !important;
+                border-radius: 8px !important;
+            }
+            </style>
+            """, unsafe_allow_html=True)
+            SPLUNK_QUERY = """|multisearch
+ 
+[search index="idx_gestionarmicxn1" source="eventos_encuestas_portal_afiliados"
+|rex field=segmentocliente "(?<segmentocliente>[^-]+)"
+| rex field=canal "(?<canal>[^_]+)_(?<medio>[^_]+)_(?<certificado>[^_]+(?:_[^_]+)?)"
+|eval canal = case( modulo ="APP/TRANSVERSAL", "APP",canal="Portal","PORTAL",canal="App","APP", isnotnull(canal),canal,isnull(canal), "PORTAL")]
+ 
+[search
+index=idx_prontocxn1 
+|rename request.context.conversation_id as chat_id
+| rename request.context.skills."main skill".user_defined.afiliadoid as idafiliado
+| spath output=scaleV   response{}.context{}.retroalimentacion
+| spath output=scaleN   response{}.context{}.skills{}."main skill"{}.user_defined{}.retroalimentacion
+| spath output=comentarioV response{}.context{}.retroalimentacion_comentario
+|spath output=comentarioN response{}.context{}.skills{}."main skill"{}.user_defined{}.retroalimentacion_comentario
+|spath output=channelN request{}.context{}.skills{}."main skill"{}.user_defined{}.channelId
+|spath output=channelV path=request.context.channelId
+|spath output=segmentocliente path=request{}.context{}.skills{}."main skill".user_defined{}.descripcionSegmento
+|spath output=nombrecliente path=request{}.context{}.skills{}."main skill".user_defined{}.datos_iniciales{}.consultaPersonaResponse{}.cuerpo{}.nombreCompleto
+|eval respuesta=coalesce(scaleV, scaleN), canal=coalesce(channelN, channelV), comentario=coalesce(comentarioN, comentarioV)
+|fields respuesta, nombrecliente, segmentocliente, idafiliado, comentario, canal
+|eval pregunta="¿Cómo fue tu experiencia en nuestra conversación? *(De 1 a 5, siendo 5 la mayor calificación que me puedes dar 😀)*"
+|rex field=idafiliado "(?<tipoidcliente>[^_]+)_(?<numeroidcliente>\\d+)"
+|eval canal=if(canal="directline","PRONTO WEB","PRONTO WHATSAPP")
+|eval modulo=canal, fecha=strftime(_time,"%Y-%m-%d %H:%M:%S .%Q")
+|where isnotnull(comentario)
+]
+ 
+|search modulo="*"  NOT (modulo="nada" OR "PRONTO WEB" OR modulo="PRONTO WHATSAPP" OR "TRANSACCION CERTIFACIL" OR "TRANSACCION SEGUIMIENTO RETIRO DE CESANTIAS" OR "REALIZA SOLICITUD DE TRACKING AFILIADOS")
+|search segmentocliente = "*"  AND canal = "*"
+|table modulo, pregunta, respuesta, tipoidcliente, numeroidcliente, nombrecliente, segmentocliente, comentario, canal, fecha, medio, certificado
+|where isnotnull(respuesta)
+| where isnotnull(respuesta)
+| eval respuesta_num = tonumber(respuesta)"""
+
+            st.code(SPLUNK_QUERY, language="text")
+
     # ── Tabla de comentarios si hay análisis completo ─────────────────────────
     if st.session_state.processing_done:
         pass
@@ -262,7 +343,7 @@ def _show_initial_metrics():
         st.markdown(f"""
         <div style="text-align: center;">
             <p style="font-size: 0.9rem; color: #666; margin-bottom: 0.5rem;">Satisfacción Promedio Total</p>
-            <p style="font-size: 2.5rem; font-weight: bold; color: #0066B3; margin: 0;">{satisfaccion_promedio:.2f}%</p>
+            <p style="font-size: 2.5rem; font-weight: bold; color: #0066B3; margin: 0;">{satisfaccion_promedio:.2f}/100</p>
         </div>
         """, unsafe_allow_html=True)
     
@@ -272,7 +353,7 @@ def _show_initial_metrics():
         st.markdown(f"""
         <div style="text-align: center;">
             <p style="font-size: 0.9rem; color: #666; margin-bottom: 0.5rem;">Satisfacción PORTAL</p>
-            <p style="font-size: 2.5rem; font-weight: bold; color: #0066B3; margin: 0;">{satisfaccion_portal:.2f}%</p>
+            <p style="font-size: 2.5rem; font-weight: bold; color: #0066B3; margin: 0;">{satisfaccion_portal:.2f}/100</p>
         </div>
         """, unsafe_allow_html=True)
     
@@ -280,7 +361,7 @@ def _show_initial_metrics():
         st.markdown(f"""
         <div style="text-align: center;">
             <p style="font-size: 0.9rem; color: #666; margin-bottom: 0.5rem;">Satisfacción APP</p>
-            <p style="font-size: 2.5rem; font-weight: bold; color: #0066B3; margin: 0;">{satisfaccion_app:.2f}%</p>
+            <p style="font-size: 2.5rem; font-weight: bold; color: #0066B3; margin: 0;">{satisfaccion_app:.2f}/100</p>
         </div>
         """, unsafe_allow_html=True)
     
@@ -365,7 +446,7 @@ def _show_initial_metrics():
             st.markdown(f"""
             <div style="text-align: center;">
                 <p style="font-size: 0.9rem; color: #666; margin-bottom: 0.5rem;">Satisfacción PORTAL</p>
-                <p style="font-size: 2rem; font-weight: bold; color: #0066B3; margin: 0;">{sat_portal_val:.2f}%</p>
+                <p style="font-size: 2rem; font-weight: bold; color: #0066B3; margin: 0;">{sat_portal_val:.2f}/100</p>
             </div>
             """, unsafe_allow_html=True)
         
@@ -438,7 +519,7 @@ def _show_initial_metrics():
             st.markdown(f"""
             <div style="text-align: center;">
                 <p style="font-size: 0.9rem; color: #666; margin-bottom: 0.5rem;">Satisfacción APP</p>
-                <p style="font-size: 2rem; font-weight: bold; color: #0066B3; margin: 0;">{sat_app_val:.2f}%</p>
+                <p style="font-size: 2rem; font-weight: bold; color: #0066B3; margin: 0;">{sat_app_val:.2f}/100</p>
             </div>
             """, unsafe_allow_html=True)
         
@@ -590,18 +671,15 @@ def _show_comments_table():
     
     st.info(f"Mostrando {len(df_display):,} de {len(df_with_comments):,} comentarios totales")
     
-    col1, col2, col3 = st.columns([1, 1, 1])
-    
-    with col2:
-        columns_for_csv = [col for col in columns_to_show if col != '#']
-        csv = df_display[columns_for_csv].to_csv(index=False)
-        st.download_button(
-            "Descargar CSV",
-            csv,
-            "encuestas_con_comentarios.csv",
-            "text/csv",
-            use_container_width=True
-        )
+    columns_for_csv = [col for col in columns_to_show if col != '#']
+    csv = df_display[columns_for_csv].to_csv(index=False)
+    st.download_button(
+        "Descargar CSV",
+        csv,
+        "encuestas_con_comentarios.csv",
+        "text/csv",
+        use_container_width=True
+    )
 
 
 def _show_daily_satisfaction_table():
@@ -653,9 +731,9 @@ def _show_daily_satisfaction_table():
         
         daily_data.append({
             'Fecha': fecha,
-            'Satisfacción PORTAL': f"{sat_portal:.2f}%",
-            'Satisfacción APP': f"{sat_app:.2f}%",
-            'Satisfacción Promedio Total': f"{sat_total:.2f}%"
+            'Satisfacción PORTAL': f"{sat_portal:.2f}/100",
+            'Satisfacción APP': f"{sat_app:.2f}/100",
+            'Satisfacción Promedio Total': f"{sat_total:.2f}/100"
         })
     
     df_daily = pd.DataFrame(daily_data)
@@ -670,6 +748,8 @@ def _show_daily_satisfaction_table():
 def _run_analysis():
     import sys
     sys.path.insert(0, ".")
+
+    st.session_state.analysis_running = True
 
     progress = st.progress(0, text="Iniciando... (0%)")
     status = st.empty()
@@ -833,3 +913,4 @@ def _run_analysis():
         # El cuadro morado solo debe verse mientras dura el análisis,
         # sin importar si terminó con éxito, error, o el rerun final.
         analyzing_box.empty()
+        st.session_state.analysis_running = False

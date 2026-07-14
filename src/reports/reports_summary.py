@@ -385,25 +385,25 @@ class ReportsSummaryGenerator:
         if diferencia > 0:
             diff_html = (
                 f"<span style='color:#16A34A;font-weight:bold;'>"
-                f"▲ +{diferencia:.2f}% ({insights.tendencia})"
+                f"▲ +{diferencia:.2f} ({insights.tendencia})"
                 f"</span>"
             )
         elif diferencia < 0:
             diff_html = (
                 f"<span style='color:#DC2626;font-weight:bold;'>"
-                f"▼ {diferencia:.2f}% ({insights.tendencia})"
+                f"▼ {diferencia:.2f} ({insights.tendencia})"
                 f"</span>"
             )
         else:
             diff_html = (
                 f"<span style='color:#666;font-weight:bold;'>"
-                f"{diferencia:.2f}% ({insights.tendencia})"
+                f"{diferencia:.2f} ({insights.tendencia})"
                 f"</span>"
             )
 
         return (
             f"<ul style='margin:0;padding-left:1.2rem;line-height:2;'>"
-            f"<li><strong>Satisfacción Actual:</strong> {metrics.satisfaccion_promedio:.2f}%</li>"
+            f"<li><strong>Satisfacción Actual:</strong> {metrics.satisfaccion_promedio:.2f}/100</li>"
             f"<li><strong>Calificación Promedio:</strong> {metrics.calificacion_promedio:.2f} / 5</li>"
             f"<li><strong>Diferencia vs Promedio Total:</strong> {diff_html}</li>"
             f"<li><strong>Peso en Satisfacción Total:</strong> {metrics.peso_satisfaccion_total:.2f}%</li>"
@@ -505,14 +505,14 @@ class ReportsSummaryGenerator:
         if mejora_necesaria <= 0:
             linea_mejora = (
                 f"Este {dimension_label} ya supera el objetivo de referencia "
-                f"({sat_actual:.1f}%). Se recomienda mantener el nivel actual."
+                f"({sat_actual:.1f}/100). Se recomienda mantener el nivel actual."
             )
         else:
             linea_mejora = (
-                f"Una mejora de <b>{mejora_necesaria:.1f}%</b> en este {dimension_label} "
-                f"llevaría la satisfacción de <b>{sat_actual:.1f}%</b> a "
-                f"<b>{techo_ajustado:.1f}%</b>, impactando "
-                f"<b>+{impacto_total:.2f}%</b> la satisfacción total."
+                f"Una mejora de <b>{mejora_necesaria:.1f}</b> en este {dimension_label} "
+                f"llevaría la satisfacción de <b>{sat_actual:.1f}/100</b> a "
+                f"<b>{techo_ajustado:.1f}/100</b>, impactando "
+                f"<b>+{impacto_total:.2f}</b> la satisfacción total."
             )
 
         linea_volumen = (
@@ -635,7 +635,7 @@ class ReportsSummaryGenerator:
             for i, cat in enumerate(insights.categorias_positivas[:3], 1):
                 positivos_html += (
                     f"{i}. <b>{cat.nombre}</b> "
-                    f"({cat.peso:.2f}%, {cat.comentarios} comentarios)<br/>"
+                    f"Peso: ({cat.peso:.2f}%, {cat.comentarios} comentarios)<br/>"
                     f"&nbsp;&nbsp;&nbsp;→ Los usuarios valoran este aspecto del servicio.<br/>"
                 )
             sections.append(positivos_html.rstrip("<br/>"))
@@ -658,7 +658,7 @@ class ReportsSummaryGenerator:
                     )
                 negativos_html += (
                     f"{i}. <b>{cat.nombre}</b> "
-                    f"({cat.peso:.2f}%, {cat.comentarios} comentarios){critico_flag}<br/>"
+                    f"Peso: ({cat.peso:.2f}%, {cat.comentarios} comentarios){critico_flag}<br/>"
                     f"&nbsp;&nbsp;&nbsp;→ {descripcion}<br/>"
                     f"&nbsp;&nbsp;&nbsp;<i>Acción sugerida:</i> {accion}<br/>"
                 )
@@ -670,7 +670,7 @@ class ReportsSummaryGenerator:
             for i, cat in enumerate(insights.categorias_neutras[:3], 1):
                 neutros_html += (
                     f"{i}. <b>{cat.nombre}</b> "
-                    f"({cat.peso:.2f}%, {cat.comentarios} comentarios)<br/>"
+                    f"Peso: ({cat.peso:.2f}%, {cat.comentarios} comentarios)<br/>"
                 )
             sections.append(neutros_html.rstrip("<br/>"))
 
@@ -714,7 +714,7 @@ class ReportsSummaryGenerator:
             for cat in alta:
                 html += (
                     f"→ <b>Resolver urgentemente:</b> {cat.nombre} "
-                    f"({cat.peso:.2f}%, {cat.comentarios} comentarios, "
+                    f"(Peso: {cat.peso:.2f}%, {cat.comentarios} comentarios, "
                     f"cal. {cat.calificacion_promedio:.2f}/5)<br/>"
                     f"&nbsp;&nbsp;&nbsp;Está generando alta insatisfacción "
                     f"en el {dimension_label} y requiere atención inmediata.<br/>"
@@ -728,7 +728,7 @@ class ReportsSummaryGenerator:
             for cat in media:
                 html += (
                     f"→ <b>Atender:</b> {cat.nombre} "
-                    f"({cat.peso:.2f}%, {cat.comentarios} comentarios, "
+                    f"(Peso:{cat.peso:.2f}%, {cat.comentarios} comentarios, "
                     f"cal. {cat.calificacion_promedio:.2f}/5)<br/>"
                 )
             bloques.append(html.rstrip("<br/>"))
@@ -739,7 +739,7 @@ class ReportsSummaryGenerator:
             )
             for cat in insights.categorias_positivas[:2]:
                 html += (
-                    f"→ {cat.nombre} ({cat.peso:.2f}%, {cat.comentarios} comentarios)<br/>"
+                    f"→ {cat.nombre} (Peso: {cat.peso:.2f}%, {cat.comentarios} comentarios)<br/>"
                     f"&nbsp;&nbsp;&nbsp;Es un diferenciador clave del servicio. "
                     f"Sostener la experiencia positiva en este aspecto.<br/>"
                 )
@@ -821,9 +821,9 @@ class ReportsSummaryGenerator:
         mejora_modulo = min(cat.peso * 0.7, 5.0)
         mejora_total = mejora_modulo * (metrics.peso_satisfaccion_total / 100)
 
-        impacto_text = f"- Reduccion estimada del {reduccion_pct:.1f}% de comentarios sobre \"{cat.nombre}\"\n"
-        impacto_text += f"- Mejora estimada de +{mejora_modulo:.1f}% en satisfaccion del {dimension_label}\n"
-        impacto_text += f"- Impacto en satisfaccion total: +{mejora_total:.2f}%"
+        impacto_text = f"- Reduccion estimada del {reduccion_pct:.1f}/100 de comentarios sobre \"{cat.nombre}\"\n"
+        impacto_text += f"- Mejora estimada de +{mejora_modulo:.1f}/100 en satisfaccion del {dimension_label}\n"
+        impacto_text += f"- Impacto en satisfaccion total: +{mejora_total:.2f}/100"
 
         # Rol del usuario
         if filtro_tipo == "modulo":

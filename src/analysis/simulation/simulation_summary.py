@@ -203,12 +203,12 @@ class SimulationSummaryGenerator:
             impacto_verbo = "se mantendrá"
         
         # Construir texto
-        texto = f"Al {verbo} {preposicion} {cambio_anterior:.2f}% a {cambio_nueva:.2f}% "
-        texto += f"({cambio_diferencia:+.2f}%) en el {dimension_label} \"{cambio.modulo}\", "
-        texto += f"la satisfacción total {impacto_verbo} de {sat_anterior_rounded:.2f}% a {sat_nueva_rounded:.2f}%"
+        texto = f"Al {verbo} {preposicion} {cambio_anterior:.2f}/100 a {cambio_nueva:.2f}/100 "
+        texto += f"({cambio_diferencia:+.2f}) en el {dimension_label} \"{cambio.modulo}\", "
+        texto += f"la satisfacción total {impacto_verbo} de {sat_anterior_rounded:.2f}/100 a {sat_nueva_rounded:.2f}/100"
         
         if abs(diferencia_rounded) > 0:
-            texto += f" ({diferencia_rounded:+.2f}%)"
+            texto += f" ({diferencia_rounded:+.2f})"
         
         texto += "."
         
@@ -259,15 +259,15 @@ class SimulationSummaryGenerator:
         # Mostrar cada aumento individualmente
         for c, c_anterior, c_nueva, c_diferencia in aumentos:
             texto_parts.append(
-                f"- Al aumentar de {c_anterior:.2f}% a {c_nueva:.2f}% "
-                f"({c_diferencia:+.2f}%) en el {dimension_label} \"{c.modulo}\".\n"
+                f"- Al aumentar de {c_anterior:.2f}/100 a {c_nueva:.2f}/100 "
+                f"({c_diferencia:+.2f}) en el {dimension_label} \"{c.modulo}\".\n"
             )
         
         # Mostrar cada disminución individualmente
         for c, c_anterior, c_nueva, c_diferencia in disminuciones:
             texto_parts.append(
-                f"- Al disminuir de {c_anterior:.2f}% a {c_nueva:.2f}% "
-                f"({c_diferencia:+.2f}%) en el {dimension_label} \"{c.modulo}\".\n"
+                f"- Al disminuir de {c_anterior:.2f}/100 a {c_nueva:.2f}/100 "
+                f"({c_diferencia:+.2f}) en el {dimension_label} \"{c.modulo}\".\n"
             )
         
         # Unir los cambios individuales
@@ -287,10 +287,10 @@ class SimulationSummaryGenerator:
             impacto_verbo = "se mantendrá"
         
         # Construir resumen total
-        texto += f"La satisfacción total {impacto_verbo} de {sat_anterior_rounded:.2f}% a {sat_nueva_rounded:.2f}%"
+        texto += f"**La satisfacción total {impacto_verbo} de {sat_anterior_rounded:.2f}/100 a {sat_nueva_rounded:.2f}/100**"
         
         if abs(diferencia_rounded) > 0:
-            texto += f" ({diferencia_rounded:+.2f}%)"
+            texto += f" ({diferencia_rounded:+.2f})"
         
         texto += "."
         

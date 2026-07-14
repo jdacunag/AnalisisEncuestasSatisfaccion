@@ -336,7 +336,7 @@ def _display_report(report_data: dict, filtro_tipo: str, filter_value: str):
             st.markdown(f"""
             <div style="text-align: center; background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
                 <p style="font-size: 0.85rem; color: #666; margin-bottom: 0.5rem;">Satisfacción Promedio</p>
-                <p style="font-size: 1.8rem; font-weight: bold; color: #0066B3; margin: 0;">{metrics.satisfaccion_promedio:.2f}%</p>
+                <p style="font-size: 1.8rem; font-weight: bold; color: #0066B3; margin: 0;">{metrics.satisfaccion_promedio:.2f}/100</p>
             </div>
             """, unsafe_allow_html=True)
         
@@ -344,7 +344,7 @@ def _display_report(report_data: dict, filtro_tipo: str, filter_value: str):
             st.markdown(f"""
             <div style="text-align: center; background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
                 <p style="font-size: 0.75rem; color: #666; margin-bottom: 0.5rem;">Satisfacción Promedio Total</p>
-                <p style="font-size: 1.8rem; font-weight: bold; color: #0066B3; margin: 0;">{metrics.satisfaccion_promedio_total:.2f}%</p>
+                <p style="font-size: 1.8rem; font-weight: bold; color: #0066B3; margin: 0;">{metrics.satisfaccion_promedio_total:.2f}/100</p>
             </div>
             """, unsafe_allow_html=True)
         
@@ -378,7 +378,7 @@ def _display_report(report_data: dict, filtro_tipo: str, filter_value: str):
             st.markdown(f"""
             <div style="text-align: center; background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
                 <p style="font-size: 0.85rem; color: #666; margin-bottom: 0.5rem;">Satisfacción Promedio</p>
-                <p style="font-size: 1.8rem; font-weight: bold; color: #0066B3; margin: 0;">{metrics.satisfaccion_promedio:.2f}%</p>
+                <p style="font-size: 1.8rem; font-weight: bold; color: #0066B3; margin: 0;">{metrics.satisfaccion_promedio:.2f}/100</p>
             </div>
             """, unsafe_allow_html=True)
         
@@ -386,7 +386,7 @@ def _display_report(report_data: dict, filtro_tipo: str, filter_value: str):
             st.markdown(f"""
             <div style="text-align: center; background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
                 <p style="font-size: 0.85rem; color: #666; margin-bottom: 0.5rem;">Satisfacción PORTAL</p>
-                <p style="font-size: 1.8rem; font-weight: bold; color: #0066B3; margin: 0;">{metrics.satisfaccion_portal:.2f}%</p>
+                <p style="font-size: 1.8rem; font-weight: bold; color: #0066B3; margin: 0;">{metrics.satisfaccion_portal:.2f}/100</p>
             </div>
             """, unsafe_allow_html=True)
         
@@ -394,7 +394,7 @@ def _display_report(report_data: dict, filtro_tipo: str, filter_value: str):
             st.markdown(f"""
             <div style="text-align: center; background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
                 <p style="font-size: 0.85rem; color: #666; margin-bottom: 0.5rem;">Satisfacción APP</p>
-                <p style="font-size: 1.8rem; font-weight: bold; color: #0066B3; margin: 0;">{metrics.satisfaccion_app:.2f}%</p>
+                <p style="font-size: 1.8rem; font-weight: bold; color: #0066B3; margin: 0;">{metrics.satisfaccion_app:.2f}/100</p>
             </div>
             """, unsafe_allow_html=True)
     
@@ -776,7 +776,7 @@ def _show_general_stats(df_all):
             "<div style='display:flex;align-items:center;gap:8px;'>"
             f"<span class='gstat-val'>{n_portal:,} encuestas</span>"
             f"<span class='gstat-sub'>({pct_p:.1f}%)</span>"
-            f"<span class='gstat-badge'>Satisf. {sat_p:.2f}%</span>"
+            f"<span class='gstat-badge'>Satisf. {sat_p:.2f}/100</span>"
             "</div></div>"
 
             "<div class='gstat-row'>"
@@ -784,7 +784,7 @@ def _show_general_stats(df_all):
             "<div style='display:flex;align-items:center;gap:8px;'>"
             f"<span class='gstat-val'>{n_app:,} encuestas</span>"
             f"<span class='gstat-sub'>({pct_a:.1f}%)</span>"
-            f"<span class='gstat-badge'>Satisf. {sat_a:.2f}%</span>"
+            f"<span class='gstat-badge'>Satisf. {sat_a:.2f}/100</span>"
             "</div></div>"
             "</div>",
             unsafe_allow_html=True
@@ -827,8 +827,8 @@ def _show_general_stats(df_all):
                 filas_dias += (
                     "<div class='gstat-row'>"
                     "<span class='gstat-label'><strong>Total</strong> &nbsp;&nbsp;"
-                    f"<span class='gstat-up'>▲ {m_tot} ({s_mt:.2f}%)</span>"
-                    f"&nbsp;&nbsp;<span class='gstat-down'>▼ {p_tot} ({s_pt:.2f}%)</span>"
+                    f"<span class='gstat-up'>▲ {m_tot} ({s_mt:.2f}/100)</span>"
+                    f"&nbsp;&nbsp;<span class='gstat-down'>▼ {p_tot} ({s_pt:.2f}/100)</span>"
                     "</span></div>"
                 )
 
@@ -843,16 +843,16 @@ def _show_general_stats(df_all):
                     filas_dias += (
                         "<div class='gstat-row'>"
                         "<span class='gstat-label'><strong>PORTAL</strong> &nbsp;&nbsp;"
-                        f"<span class='gstat-up'>▲ {m_p} ({s_mp:.2f}%)</span>"
-                        f"&nbsp;&nbsp;<span class='gstat-down'>▼ {p_p} ({s_pp:.2f}%)</span>"
+                        f"<span class='gstat-up'>▲ {m_p} ({s_mp:.2f}/100)</span>"
+                        f"&nbsp;&nbsp;<span class='gstat-down'>▼ {p_p} ({s_pp:.2f}/100)</span>"
                         "</span></div>"
                     )
                 if m_a:
                     filas_dias += (
                         "<div class='gstat-row'>"
                         "<span class='gstat-label'><strong>APP</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"
-                        f"<span class='gstat-up'>▲ {m_a} ({s_ma:.2f}%)</span>"
-                        f"&nbsp;&nbsp;<span class='gstat-down'>▼ {p_a} ({s_pa:.2f}%)</span>"
+                        f"<span class='gstat-up'>▲ {m_a} ({s_ma:.2f}/100)</span>"
+                        f"&nbsp;&nbsp;<span class='gstat-down'>▼ {p_a} ({s_pa:.2f}/100)</span>"
                         "</span></div>"
                     )
 
@@ -897,9 +897,9 @@ def _show_general_stats(df_all):
                         s_t = ((df_dia['respuesta_num'] - 1) * 25).mean()
                         daily_data.append({
                             'Fecha': fecha,
-                            'Satisfacción PORTAL': f"{s_p:.2f}%",
-                            'Satisfacción APP':    f"{s_a:.2f}%",
-                            'Satisfacción Promedio Total': f"{s_t:.2f}%",
+                            'Satisfacción PORTAL': f"{s_p:.2f}/100",
+                            'Satisfacción APP':    f"{s_a:.2f}/100",
+                            'Satisfacción Promedio Total': f"{s_t:.2f}/100",
                         })
                     st.dataframe(
                         pd.DataFrame(daily_data),
@@ -938,8 +938,8 @@ def _show_general_stats(df_all):
                 "<div class='gstat-row'>"
                 "<span class='gstat-label' style='min-width:90px;'><strong>Transacción</strong></span>"
                 "<div style='display:flex;gap:10px;flex-wrap:wrap;'>"
-                f"<span class='gstat-up'>▲ <span class='gstat-badge'>{bm}</span> {bms:.2f}% ({bmn:,} enc.)</span>"
-                f"<span class='gstat-down'>▼ <span class='gstat-badge'>{wm}</span> {wms:.2f}% ({wmn:,} enc.)</span>"
+                f"<span class='gstat-up'>▲ <span class='gstat-badge'>{bm}</span> {bms:.2f}/100 ({bmn:,} enc.)</span>"
+                f"<span class='gstat-down'>▼ <span class='gstat-badge'>{wm}</span> {wms:.2f}/100 ({wmn:,} enc.)</span>"
                 "</div></div>"
             )
 
@@ -951,8 +951,8 @@ def _show_general_stats(df_all):
                 "<div class='gstat-row'>"
                 "<span class='gstat-label' style='min-width:90px;'><strong>Segmento</strong></span>"
                 "<div style='display:flex;gap:10px;flex-wrap:wrap;'>"
-                f"<span class='gstat-up'>▲ <span class='gstat-badge'>{bs}</span> {bss:.2f}% ({bsn:,} enc.)</span>"
-                f"<span class='gstat-down'>▼ <span class='gstat-badge'>{ws}</span> {wss:.2f}% ({wsn:,} enc.)</span>"
+                f"<span class='gstat-up'>▲ <span class='gstat-badge'>{bs}</span> {bss:.2f}/100 ({bsn:,} enc.)</span>"
+                f"<span class='gstat-down'>▼ <span class='gstat-badge'>{ws}</span> {wss:.2f}/100 ({wsn:,} enc.)</span>"
                 "</div></div>"
             )
 
@@ -1105,7 +1105,7 @@ def _show_filtered_stats(df_all, filtro_tipo, filtro_valor):
             f"<div style='display:flex;align-items:center;gap:8px;'>"
             f"<span class='gstat-val'>{n:,} encuestas</span>"
             f"<span class='gstat-sub'>({pct:.1f}%)</span>"
-            f"<span class='gstat-badge'>Satisf. {s:.2f}%</span>"
+            f"<span class='gstat-badge'>Satisf. {s:.2f}/100</span>"
             f"</div></div>"
         )
 
@@ -1126,7 +1126,7 @@ def _show_filtered_stats(df_all, filtro_tipo, filtro_valor):
                 f"<div style='display:flex;align-items:center;gap:8px;'>"
                 f"<span class='gstat-val'>{n:,} encuestas</span>"
                 f"<span class='gstat-sub'>({pct:.1f}%)</span>"
-                f"<span class='gstat-badge'>Satisf. {s:.2f}%</span>"
+                f"<span class='gstat-badge'>Satisf. {s:.2f}/100</span>"
                 f"</div></div>"
             )
         if filas:
@@ -1209,8 +1209,8 @@ def _show_filtered_stats(df_all, filtro_tipo, filtro_valor):
                 filas_dias += (
                     "<div class='gstat-row'><span class='gstat-label'>"
                     f"<strong>Total</strong> &nbsp;&nbsp;"
-                    f"<span class='gstat-up'>▲ {m_tot} ({s_mt:.2f}%)</span>"
-                    f"&nbsp;&nbsp;<span class='gstat-down'>▼ {p_tot} ({s_pt:.2f}%)</span>"
+                    f"<span class='gstat-up'>▲ {m_tot} ({s_mt:.2f}/100)</span>"
+                    f"&nbsp;&nbsp;<span class='gstat-down'>▼ {p_tot} ({s_pt:.2f}/100)</span>"
                     "</span></div>"
                 )
 
@@ -1223,8 +1223,8 @@ def _show_filtered_stats(df_all, filtro_tipo, filtro_valor):
                         filas_dias += (
                             f"<div class='gstat-row'><span class='gstat-label'>"
                             f"<strong>{canal_nombre}</strong>{pad}"
-                            f"<span class='gstat-up'>▲ {m} ({sm:.2f}%)</span>"
-                            f"&nbsp;&nbsp;<span class='gstat-down'>▼ {p} ({sp:.2f}%)</span>"
+                            f"<span class='gstat-up'>▲ {m} ({sm:.2f}/100)</span>"
+                            f"&nbsp;&nbsp;<span class='gstat-down'>▼ {p} ({sp:.2f}/100)</span>"
                             "</span></div>"
                         )
 
@@ -1263,9 +1263,9 @@ def _show_filtered_stats(df_all, filtro_tipo, filtro_valor):
                         s_t = ((df_dia['respuesta_num'] - 1) * 25).mean()
                         daily_data.append({
                             'Fecha': fecha,
-                            'Satisfacción PORTAL': f"{s_p:.2f}%",
-                            'Satisfacción APP':    f"{s_a:.2f}%",
-                            'Satisfacción Promedio Total': f"{s_t:.2f}%",
+                            'Satisfacción PORTAL': f"{s_p:.2f}/100",
+                            'Satisfacción APP':    f"{s_a:.2f}/100",
+                            'Satisfacción Promedio Total': f"{s_t:.2f}/100",
                         })
                     st.dataframe(
                         pd.DataFrame(daily_data),
@@ -1293,8 +1293,8 @@ def _show_filtered_stats(df_all, filtro_tipo, filtro_valor):
                 "<div class='gstat-row'>"
                 f"<span class='gstat-label' style='min-width:90px;'><strong>{label_dim}</strong></span>"
                 "<div style='display:flex;gap:10px;flex-wrap:wrap;'>"
-                f"<span class='gstat-up'>▲ <span class='gstat-badge'>{bv}</span> {bvs:.2f}% ({bvn:,} enc.)</span>"
-                f"<span class='gstat-down'>▼ <span class='gstat-badge'>{wv}</span> {wvs:.2f}% ({wvn:,} enc.)</span>"
+                f"<span class='gstat-up'>▲ <span class='gstat-badge'>{bv}</span> {bvs:.2f}/100 ({bvn:,} enc.)</span>"
+                f"<span class='gstat-down'>▼ <span class='gstat-badge'>{wv}</span> {wvs:.2f}/100 ({wvn:,} enc.)</span>"
                 "</div></div>"
             )
             dims_con_datos.append((col_dim, label_dim))
@@ -1403,7 +1403,7 @@ def _show_resumen_dimension(df_all, col, label):
         })
         .sort_values('Satisfacción Promedio', ascending=False)
     )
-    agg['Satisfacción Promedio']       = agg['Satisfacción Promedio'].map('{:.2f}%'.format)
+    agg['Satisfacción Promedio']       = agg['Satisfacción Promedio'].map('{:.2f}/100'.format)
     agg['Total Encuestas']             = agg['Total Encuestas'].map('{:,}'.format)
     agg['Encuestas con Comentarios']   = agg['Encuestas con Comentarios'].astype(int).map('{:,}'.format)
 
@@ -1479,7 +1479,7 @@ def _show_plan_accion(modulo_nombre: str):
 
     # Importar la misma función que usa Simulación
     try:
-        from analysis.simulation.module_recommendations import get_module_recommendation
+        from src.analysis.simulation.module_recommendations import get_module_recommendation
     except ImportError as e:
         st.warning(f"No se pudo cargar el módulo de recomendaciones: {e}")
         return

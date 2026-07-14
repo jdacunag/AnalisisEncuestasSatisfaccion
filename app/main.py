@@ -9,7 +9,7 @@ from app.pages import home
 _logo_path = Path("app/assets/proteccionlogo.png")
 
 st.set_page_config(
-    page_title="Análisis de Encuestas | PROTECCIÓN",
+    page_title="Insight de Experiencia al Cliente | PROTECCIÓN",
     page_icon=str(_logo_path) if _logo_path.exists() else "🌐",
     layout="wide",
     initial_sidebar_state="expanded",
